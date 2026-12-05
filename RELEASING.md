@@ -38,6 +38,9 @@ Use `& $adb -e …` for the emulator and `& $adb -d …` for the phone.
 ### APK archive
 `C:\Users\mwi\Privat\MeinStueberl\App\releases\` — one file per release, e.g. `my-stueberl-1.0.0-beta.2.apk`.
 
+### GitHub secrets
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` under Settings → Secrets and variables → Actions. Recreate them from the `.jks` if needed.
+
 ## Branches
 
 - `main` = what's installed on the phone. Protected: changes only via pull request.
@@ -76,45 +79,21 @@ A missing migration doesn't delete data, but the release app crashes on start un
 - [ ] PR `develop` → `main` merged
 - [ ] `git checkout main` and `git pull`
 
-### 2. Build
-```
-./gradlew clean assembleRelease
-```
-- [ ] Output is `app/build/outputs/apk/release/app-release.apk` (not `-unsigned`)
-- [ ] Copied to the archive as `my-stueberl-<versionName>.apk`
-
-### 3. Update test on the emulator
-1. Install the **previous** archived APK:
-   ```
-   & $adb -e install <archive>\my-stueberl-<previous>.apk
-   ```
-2. Add data that covers every area: products (photo, cost calculation, batch, sold), an order, an event in preparation with printed labels (incl. a group label), a running event with a sale and an item in the basket, a closed event with a stand fee.
-3. Note a few figures (product count, till revenue, profit).
-4. Install the **new** APK over it (`-r` keeps the data):
-   ```
-   & $adb -e install -r <archive>\my-stueberl-<new>.apk
-   & $adb -e shell dumpsys package de.landstueberl.mystueberlapp | Select-String "versionCode|versionName"
-   ```
-5. Check: the app starts, all data and photos are there, figures match, an old label still scans.
-
-### 4. Test on the phone
-- [ ] Install the new APK over the existing app (the dialog must say **"Update"**)
-- [ ] Quick pass through the changed features, plus: camera, labels, till scanning (offline), payment, closing an event
-
-### 5. Tag and publish
+### 2. Tag (GitHub builds the release)
 ```
 git checkout main
 git pull
-git log -1 --oneline        # must be the commit the APK was built from
 git tag -a v<versionName> -m "Release <versionName>"
 git push origin v<versionName>
 ```
-On GitHub: **Releases → Draft a new release**
-- Tag: `v<versionName>`, title: `<versionName>`
-- Description: highlights, install note ("install over the existing app, never uninstall")
-- Attach the archived APK
-- Betas: tick **"Set as a pre-release"**
-- Publish
+The `Release` workflow checks the version, runs the unit tests, builds the signed APK and creates a **draft release**. Follow it under **Actions**.
+
+### 3. Update test and phone test
+Download the APK from the draft release and run the update test on the emulator (previous release APK from the previous GitHub release) and the phone test, as before.
+
+### 4. Publish
+- All good: open the draft, edit the notes if needed, click **Publish release**.
+- Bug found: delete the draft and the tag (`git push --delete origin v<versionName>`, `git tag -d v<versionName>`), fix via `develop` → PR → `main`, tag again.
 
 ## Installing on the phone
 
