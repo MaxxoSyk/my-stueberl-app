@@ -44,3 +44,4 @@ output-metadata.json
 
 # Kotlin compiler cache
 .kotlin/
+/.idea/androidTestResultsUserPreferences.xml
