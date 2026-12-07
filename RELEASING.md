@@ -95,6 +95,16 @@ Download the APK from the draft release and run the update test on the emulator 
 - All good: open the draft, edit the notes if needed, click **Publish release**.
 - Bug found: delete the draft and the tag (`git push --delete origin v<versionName>`, `git tag -d v<versionName>`), fix via `develop` → PR → `main`, tag again.
 
+### After publishing
+Bring `develop` up to date with the merge commit from `main` (fast-forward, no new commit):
+
+```
+git checkout develop
+git pull
+git merge origin/main
+git push
+```
+
 ## Installing on the phone
 
 1. Get the APK onto the phone: download it from the GitHub release, or copy it via USB (Dateiübertragung → `Download`).
